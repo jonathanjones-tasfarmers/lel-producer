@@ -345,12 +345,6 @@
   </details>
 </div>
 <div class="tab" id="tab-more" data-tab="more" hidden>
-  <div class="label" id="s-compare">How farms compare</div>
-  <section class="card plain">
-    <p class="chart-sub">Treatment minus Control growth (kg/day) for the period on Home. Farms differ, so use it as a guide.</p>
-    <div id="peer-body"><div class="empty">Loading…</div></div>
-  </section>
-
   <div class="label">Weather</div>
   <div class="range" role="group" aria-label="Time range"></div>
   <section class="grid-chart">
@@ -501,7 +495,7 @@ function render(){
   Array.prototype.forEach.call(document.querySelectorAll('.rl'), function(e){ e.textContent = RANGE_TEXT[state.range]; });
   Array.prototype.forEach.call(document.querySelectorAll('.gwp'), function(e){ e.textContent = GWP; });
   Array.prototype.forEach.call($('win-chips').children, function(b){ b.setAttribute('aria-pressed', Number(b.dataset.w) === state.win); });
-  renderAttention(); renderActions(); renderKpis(); mirrorCo2Cards(); renderWindows(); renderLick(); renderTroughs(); renderTable(); renderCharts(); renderPlanner(); renderPeers();
+  renderAttention(); renderActions(); renderKpis(); mirrorCo2Cards(); renderWindows(); renderLick(); renderTroughs(); renderTable(); renderCharts(); renderPlanner();
 }
 
 function mirrorCo2Cards(){
@@ -848,31 +842,6 @@ function renderPlanner(){
   });
   out.innerHTML = html || '<p class="plan-line">No weights available yet.</p>';
 }
-
-/* ---------- how farms compare ---------- */
-function renderPeers(){
-  var w = state.win, now = Date.now(), body = $('peer-body');
-  var closedFarms = {}; (D.allmobs || []).forEach(function(m){ if (m.status === 'Closed') closedFarms[m.farm_name] = 1; });
-  var open = (D.peers || []).filter(function(r){ return !closedFarms[r.farm_name] && r.window_days === w && r.eligible && r.diff_kg != null && (now - r.comparison_date) < 3 * DAY; });   // only cohorts reporting this week
-  var closed = (D.peers || []).filter(function(r){ return closedFarms[r.farm_name] && r.window_days === 9999 && r.eligible && r.diff_kg != null; });   // finished cohorts: whole-trial result
-  function list(rows){
-    rows.sort(function(a,b){ return b.diff_kg - a.diff_kg; });
-    var max = Math.max.apply(null, rows.map(function(r){ return Math.abs(r.diff_kg); })) || 1;
-    return rows.map(function(r){
-      var me = r.farm_group === FARM, pct = Math.abs(r.diff_kg) / max * 50, pos = r.diff_kg >= 0;
-      var name = esc(r.farm_group) + (r.cohort ? ' (' + esc(r.cohort) + ')' : '') + (me ? ' <span class="pill" style="background:rgba(58,169,137,0.15);color:var(--tf-seafeed)">You</span>' : '');
-      return '<div class="peer' + (me ? ' me' : '') + '"><span>' + name + '</span><span class="bar"><i style="' + (pos ? 'left:50%;' : 'right:50%;') + 'width:' + pct + '%;background:' + (pos ? MINT : RED) + '"></i></span><span class="val" style="color:' + (pos ? 'var(--tf-seafeed)' : 'var(--tf-red)') + '">' + sgn(r.diff_kg,2) + '</span></div>';
-    }).join('');
-  }
-  var html = open.length >= 2 ? list(open) : '<div class="empty">Other farms will appear here once they have enough data for this period.</div>';
-  if (closed.length) {
-    html += '<details class="ribbon" id="peer-closed"' + (state.peerOpen ? ' open' : '') + '><summary><span>Closed cohorts</span><span class="count">' + closed.length + (closed.length === 1 ? ' cohort' : ' cohorts') + '</span><span class="chev" aria-hidden="true"></span></summary>' +
-      '<div class="ribbon-body"><p class="chart-sub" style="margin-top:14px">Whole-trial results, compared over the same days.</p>' + list(closed) + '</div></details>';
-  }
-  body.innerHTML = html;
-  var d = $('peer-closed'); if (d) d.addEventListener('toggle', function(){ state.peerOpen = d.open; });
-}
-
 
 /* ---------- download + print ---------- */
 function downloadCsv(){
