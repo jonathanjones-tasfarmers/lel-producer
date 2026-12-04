@@ -4,15 +4,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#041221">
+<meta name="theme-color" content="#eef3f6">
 <link rel="manifest" href="participant-portal-bowood-farm.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Bowood Farm">
-<title>Bowood Farm | Low Emissions Livestock trial</title>
+<title>Bowood Farm | Low Emissions Livestock Project</title>
 <!--
   LEL Farm Page — one farm's results, phone-first. TEMPLATE FILE.
 
@@ -20,15 +20,17 @@
   Edit this template, then run "python3 build_participant_pages.py" in this
   folder to regenerate all three. (Bowood Farm is the only placeholder.)
 
-  Built to be dropped into an ArcGIS Hub page as an Embed (iframe) and used
-  from a phone via an Instant App. Layout is single-column on a phone; the mob
-  table and placement table turn into stacked cards under 640px.
+  LOOK (v2, 4 Dec 2026): the same "glass" family as the Staff Portal and the LEL Project Results site.
+  Soft mint/navy wash behind frosted-glass cards, one dark navy headline tile at the top of Home with the
+  big growth figure, large figures everywhere, plain words, a floating glass tab bar for one-thumb use.
+  Built for farmers on phones first; on a laptop the Home headline sits beside "Today".
+  Styling and wording only: every figure, calculation and data source is the same as v1.
 
   DATA: reads only the public LEL_Participant_*_view tables written by
   "01. Python Scripts/21. Participant_Portal_Feed.py": Mobs, Latest, Daily,
   Farm_Compare, Trial, Stock, Placements, Growth, Progress, Weather, Events.
   No cost data is read or shown anywhere on these pages. Shows THIS farm's mobs, stock and
-  placements, plus the trial-wide average as a benchmark. Other farms' own
+  placements, plus the Project-wide average as a benchmark. Other farms' own
   figures are not shown on these pages.
 
   The link is the only access control: send each farm its own page only.
@@ -42,192 +44,240 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 <style>
   :root{
-    --tf-navy-900:#041221;
+    --tf-navy-900:#041221; --navy-2:#0c2236;
     --tf-slate-100:#eef1f4; --tf-slate-200:#dde3e9; --tf-slate-300:#c4cdd5;
     --tf-slate-400:#a9b8c4; --tf-slate-600:#5f7385;
-    --tf-seafeed:#3aa989; --tf-red:#c0392b; --tf-warning:#c98a2e;
-    --surface-page:#faf9f6; --surface-sunken:var(--tf-slate-100); --surface-card:#fff;
-    --text-heading:var(--tf-navy-900); --text-body:#1b2a39; --text-muted:var(--tf-slate-600);
-    --border-subtle:var(--tf-slate-200);
-    --radius-lg:12px; --radius-md:10px;
-    --shadow-sm:0 1px 2px rgba(4,18,33,0.08);
+    --tf-seafeed:#3aa989; --green-hi:#1f7f64; --mint:#8fd6bf; --tf-red:#c0392b; --tf-warning:#c98a2e;
+    --surface-card:rgba(255,255,255,.55); --surface-sunken:rgba(255,255,255,.5);
+    --text-heading:var(--tf-navy-900); --text-body:#1b2a39; --text-muted:#53677a;
+    --border-subtle:rgba(13,27,42,.08);
+    --glass:rgba(255,255,255,.55); --glass-edge:rgba(255,255,255,.85); --glass-blur:blur(22px) saturate(170%);
+    --glass-shadow:0 1px 0 rgba(255,255,255,.8) inset,0 8px 28px rgba(4,18,33,.07);
+    --radius-lg:22px; --radius-md:16px;
     --font-display:Tahoma,Verdana,sans-serif; --font-body:Verdana,Tahoma,sans-serif;
   }
   *{ box-sizing:border-box; }
-  html,body{ margin:0; background:var(--surface-page); -webkit-text-size-adjust:100%; }
-  body{ font-family:var(--font-body); color:var(--text-body); -webkit-font-smoothing:antialiased; }
-  .mast{ background:var(--tf-navy-900); color:#fff; padding:calc(22px + env(safe-area-inset-top, 0px)) calc(20px + env(safe-area-inset-right, 0px)) 18px calc(20px + env(safe-area-inset-left, 0px)); }
-  .mast-inner{ max-width:1100px; margin:0 auto; }
-  .mast h1{ font-family:var(--font-display); font-size:22px; margin:0 0 6px; }
-  .mast p{ margin:0; font-size:11px; color:var(--tf-slate-400); line-height:1.45; }
-  .page{ max-width:1100px; margin:0 auto; padding:20px calc(16px + env(safe-area-inset-right, 0px)) calc(104px + env(safe-area-inset-bottom, 0px)) calc(16px + env(safe-area-inset-left, 0px)); }
-  .label{ font-family:var(--font-display); font-size:17px; font-weight:700; color:var(--tf-navy-900); text-transform:uppercase; letter-spacing:0.06em; margin:36px 0 14px; padding:6px 0 6px 12px; border-left:5px solid var(--tf-seafeed); line-height:1.25; }
-  .grid-kpi{ display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:14px; }
-  .card{ border-radius:var(--radius-lg); padding:20px; box-shadow:var(--shadow-sm); }
-  .kpi{ background:var(--surface-sunken); }
-  .kpi.hero{ grid-column:span 2; }
-  .kpi-value.seafeed{ color:var(--tf-seafeed); }
-  @media (max-width:520px){
-    .grid-kpi{ grid-template-columns:1fr 1fr; gap:12px; }
-    .kpi.hero{ grid-column:span 2; }
-    .kpi .kpi-value{ font-size:26px; } .kpi.hero .kpi-value{ font-size:34px; }
-    .kpi-value small{ display:inline-block; margin-left:4px; }
-    .kpi .kpi-label{ font-size:11px; }
+  html{ min-height:100%; -webkit-text-size-adjust:100%; overscroll-behavior-y:contain;
+    background:
+      radial-gradient(50% 40% at 4% 0%,rgba(58,169,137,.22),transparent 72%),
+      radial-gradient(50% 45% at 98% 6%,rgba(31,58,82,.11),transparent 72%),
+      radial-gradient(55% 45% at 45% 55%,rgba(143,214,191,.18),transparent 72%),
+      radial-gradient(55% 50% at 92% 92%,rgba(58,169,137,.14),transparent 72%),
+      linear-gradient(180deg,#eef3f6,#e8eff3);
   }
-  .plain{ background:var(--surface-card); border:1px solid var(--border-subtle); }
-  .kpi-label{ font-size:11.5px; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.05em; margin:0 0 8px; }
-  .kpi-value{ font-family:var(--font-display); font-size:30px; font-weight:700; color:var(--text-heading); margin:0; }
-  .kpi.hero .kpi-value{ font-size:38px; }
-  .kpi-value small{ font-size:14px; font-weight:400; color:var(--text-muted); margin-left:4px; }
-  .kpi-value.good{ color:var(--tf-seafeed); } .kpi-value.bad{ color:var(--tf-red); }
-  .kpi-label sub{ font-size:0.8em; }
-  .kpi-note{ font-size:12px; color:var(--text-muted); margin-top:6px; line-height:1.45; }
-  .skel{ color:transparent !important; background:linear-gradient(90deg,var(--tf-slate-200) 25%,var(--tf-slate-100) 50%,var(--tf-slate-200) 75%); background-size:200% 100%; animation:shimmer 1.4s infinite; border-radius:6px; }
+  body{ margin:0; background:transparent; font-family:var(--font-body); color:var(--text-body); -webkit-font-smoothing:antialiased; }
+  [hidden]{ display:none !important; }
+
+  /* ---- top of page: farm name reads straight off the glass page ---- */
+  .mast{ padding:calc(20px + env(safe-area-inset-top, 0px)) calc(18px + env(safe-area-inset-right, 0px)) 4px calc(18px + env(safe-area-inset-left, 0px)); }
+  .mast-inner{ max-width:1068px; margin:0 auto; display:flex; align-items:center; gap:14px; }
+  .mast-logo{ flex:none; width:46px; height:46px; border-radius:14px; background:linear-gradient(160deg,var(--navy-2),var(--tf-navy-900)); display:grid; place-items:center; box-shadow:0 6px 18px rgba(4,18,33,.18); }
+  .mast-logo svg{ width:26px; height:26px; fill:none; stroke:var(--mint); stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
+  .mast .eyebrow{ margin:0 0 2px; font-size:11.5px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--green-hi); }
+  .mast h1{ font-family:var(--font-display); font-size:27px; line-height:1.15; letter-spacing:-.01em; margin:0; color:var(--tf-navy-900); }
+  .mast p.asof{ margin:4px 0 0; font-size:12.5px; color:var(--text-muted); line-height:1.4; }
+  .page{ max-width:1100px; margin:0 auto; padding:14px calc(16px + env(safe-area-inset-right, 0px)) calc(118px + env(safe-area-inset-bottom, 0px)) calc(16px + env(safe-area-inset-left, 0px)); }
+
+  /* ---- section headings: plain, sentence case ---- */
+  .label{ font-family:var(--font-display); font-size:20px; font-weight:700; color:var(--tf-navy-900); margin:30px 2px 12px; line-height:1.25; letter-spacing:-.005em; }
+  .label:first-child{ margin-top:10px; }
+
+  /* ---- glass cards ---- */
+  .card, details.ribbon, .install, .stock-grid > .card{ background:var(--glass); -webkit-backdrop-filter:var(--glass-blur); backdrop-filter:var(--glass-blur);
+    border:1px solid var(--glass-edge); border-radius:var(--radius-lg); box-shadow:var(--glass-shadow); }
+  .card{ padding:20px; }
+  .plain{ }
+  .grid-kpi{ display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; }
+  .kpi-label{ font-size:13px; font-weight:700; color:var(--text-muted); margin:0 0 8px; line-height:1.35; }
+  .kpi-label sub{ font-size:.8em; }
+  .kpi-value{ font-family:var(--font-display); font-size:36px; line-height:1.1; font-weight:700; color:var(--text-heading); margin:0; letter-spacing:-.01em; font-variant-numeric:tabular-nums; }
+  .kpi-value small{ font-size:14px; font-weight:400; color:var(--text-muted); margin-left:5px; letter-spacing:0; }
+  .kpi-value.good, .kpi-value.seafeed{ color:var(--green-hi); } .kpi-value.bad{ color:var(--tf-red); }
+  .kpi-note{ font-size:13px; color:var(--text-muted); margin-top:8px; line-height:1.5; }
+  .kpi.wide{ grid-column:1/-1; }
+  .tag{ display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:700; color:var(--text-muted); margin-bottom:8px; }
+  .tag i{ width:10px; height:10px; border-radius:50%; background:var(--tf-seafeed); }
+  .tag i.ctl{ background:#2f6690; }
+  .skel{ color:transparent !important; background:linear-gradient(90deg,rgba(13,27,42,.08) 25%,rgba(13,27,42,.03) 50%,rgba(13,27,42,.08) 75%); background-size:200% 100%; animation:shimmer 1.4s infinite; border-radius:8px; }
   @keyframes shimmer{ 0%{background-position:150% 0;} 100%{background-position:-50% 0;} }
+
+  /* ---- Home: dark headline tile + today ---- */
+  .home-top{ display:grid; gap:14px; }
+  @media (min-width:900px){ .home-top{ grid-template-columns:minmax(0,1.6fr) minmax(0,1fr); align-items:stretch; } .home-side{ display:flex; flex-direction:column; gap:14px; } .home-side .attn{ flex:1; } }
+  .hero{ position:relative; overflow:hidden; padding:22px 22px 24px; color:#e8eef4;
+    background:linear-gradient(160deg,rgba(12,34,54,.94),rgba(4,18,33,.97)) !important; border:1px solid rgba(143,214,191,.35) !important; box-shadow:0 14px 36px rgba(4,18,33,.24) !important; }
+  .hero::after{ content:""; position:absolute; right:-80px; top:-90px; width:260px; height:260px; border-radius:50%; background:radial-gradient(closest-side,rgba(58,169,137,.35),transparent); pointer-events:none; }
+  .hero .kpi-label{ color:#c5d2dc; font-size:14px; }
+  .hero .kpi-value{ font-size:64px; color:var(--mint); margin:6px 0 2px; }
+  .hero .kpi-value small{ color:#a9b8c4; font-size:17px; }
+  .hero .kpi-value.good{ color:var(--mint); } .hero .kpi-value.bad{ color:#ff8a7a; }
+  .hero .kpi-note{ color:#dbe5ec; font-size:14px; }
+  .hero .hero-q{ font-family:var(--font-display); font-size:19px; font-weight:700; color:#fff; margin:0 0 14px; line-height:1.3; }
+  .hero .skel{ background:linear-gradient(90deg,rgba(255,255,255,.12) 25%,rgba(255,255,255,.05) 50%,rgba(255,255,255,.12) 75%); background-size:200% 100%; }
+  .win-chips{ display:flex; gap:6px; flex-wrap:wrap; margin:0 0 6px; position:relative; z-index:1; }
+  .hero .chip{ border-color:rgba(255,255,255,.22); color:#c5d2dc; background:rgba(255,255,255,.06); }
+  .hero .chip[aria-pressed="true"]{ background:var(--mint); border-color:var(--mint); color:var(--tf-navy-900); }
+
+  .attn{ padding:18px 20px; }
+  .attn-head{ font-family:var(--font-display); font-size:16px; font-weight:700; color:var(--text-heading); margin:0 0 6px; display:flex; align-items:center; gap:10px; }
+  .attn.ok .attn-head::before{ content:"\2713"; flex:none; display:grid; place-items:center; width:28px; height:28px; border-radius:50%; background:rgba(58,169,137,.16); color:var(--green-hi); font-size:15px; }
+  .attn.warn .attn-head::before{ content:"!"; flex:none; display:grid; place-items:center; width:28px; height:28px; border-radius:50%; background:rgba(201,138,46,.18); color:#8a5d14; font-size:16px; }
+  .attn-item{ display:flex; gap:12px; align-items:flex-start; padding:12px 0 2px; font-size:14.5px; line-height:1.5; border-top:1px solid var(--border-subtle); margin-top:10px; }
+  .dot{ flex:none; width:12px; height:12px; border-radius:50%; margin-top:5px; background:var(--tf-seafeed); }
+  .dot.amber{ background:var(--tf-warning); } .dot.red{ background:var(--tf-red); }
+  .attn-item b{ color:var(--text-heading); }
+  .actions{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .btn{ display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:54px; padding:0 18px; border-radius:16px; font-family:var(--font-display); font-size:15px; font-weight:700; text-decoration:none; text-align:center; line-height:1.2; cursor:pointer;
+    border:1px solid var(--glass-edge); background:rgba(255,255,255,.7); color:var(--text-heading); box-shadow:0 2px 10px rgba(4,18,33,.06); -webkit-tap-highlight-color:transparent; }
+  .btn.primary{ background:var(--tf-seafeed); border-color:var(--tf-seafeed); color:#fff; box-shadow:0 6px 18px rgba(58,169,137,.32); }
+  .btn:focus-visible, .chip:focus-visible, .tabbar button:focus-visible{ outline:3px solid var(--tf-navy-900); outline-offset:2px; }
+  .actions-more{ grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); }
+
+  /* ---- chips ---- */
+  .range{ display:flex; gap:8px; margin:-2px 0 12px; flex-wrap:wrap; }
+  .chip{ font:inherit; font-family:var(--font-display); font-size:13.5px; font-weight:700; padding:9px 16px; min-height:42px; border-radius:999px; border:1px solid var(--glass-edge); background:rgba(255,255,255,.6); color:var(--text-muted); cursor:pointer; -webkit-tap-highlight-color:transparent; }
+  .chip[aria-pressed="true"]{ background:var(--tf-navy-900); border-color:var(--tf-navy-900); color:#fff; }
+  .chip.sm{ font-size:12.5px; padding:6px 13px; min-height:38px; }
+
+  /* ---- stock ---- */
   .stock-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px; }
-  .stock .kpi-value{ font-size:38px; }
-  .stock-line{ font-size:13px; color:var(--text-body); margin:10px 0 0; line-height:1.5; }
+  .stock .kpi-value{ font-size:46px; }
+  .stock-line{ font-size:14px; color:var(--text-body); margin:10px 0 0; line-height:1.5; }
   .stock-line + .stock-line{ margin-top:4px; }
-  .stock-warn{ font-size:12.5px; font-weight:700; color:var(--tf-warning); margin-top:10px; line-height:1.45; }
-  .stock-warn.out{ color:var(--tf-red); }
-  details.ribbon{ margin-top:14px; border-radius:var(--radius-lg); background:var(--surface-card); border:1px solid var(--border-subtle); box-shadow:var(--shadow-sm); }
-  details.ribbon > summary{ list-style:none; cursor:pointer; display:flex; align-items:center; gap:10px; padding:16px 20px; min-height:52px; font-family:var(--font-display); font-size:14px; font-weight:700; color:var(--text-heading); border-radius:var(--radius-lg); }
+  .stock-warn{ font-size:13.5px; font-weight:700; color:#8a5d14; margin-top:12px; line-height:1.45; padding:10px 12px; border-radius:12px; background:rgba(201,138,46,.13); }
+  .stock-warn.out{ color:var(--tf-red); background:rgba(192,57,43,.1); }
+
+  /* ---- fold-outs ---- */
+  details.ribbon{ margin-top:14px; }
+  details.ribbon > summary{ list-style:none; cursor:pointer; display:flex; align-items:center; gap:10px; padding:16px 20px; min-height:58px; font-family:var(--font-display); font-size:15px; font-weight:700; color:var(--text-heading); border-radius:var(--radius-lg); flex-wrap:wrap; }
   details.ribbon > summary::-webkit-details-marker{ display:none; }
-  details.ribbon > summary:focus-visible{ outline:2px solid var(--tf-seafeed); outline-offset:2px; }
-  details.ribbon > summary .count{ font-weight:400; font-size:12px; color:var(--text-muted); }
+  details.ribbon > summary:focus-visible{ outline:3px solid var(--tf-navy-900); outline-offset:2px; }
+  details.ribbon > summary .count{ font-weight:400; font-size:12.5px; color:var(--text-muted); }
   details.ribbon > summary .chev{ margin-left:auto; flex:none; width:10px; height:10px; border-right:2px solid var(--text-muted); border-bottom:2px solid var(--text-muted); transform:rotate(45deg); transition:transform .15s; }
   details.ribbon[open] > summary .chev{ transform:rotate(-135deg); }
   details.ribbon[open] > summary{ border-bottom:1px solid var(--border-subtle); border-bottom-left-radius:0; border-bottom-right-radius:0; }
   .ribbon-body{ padding:4px 20px 18px; }
-  .show-more{ font:inherit; font-size:13px; font-weight:700; color:var(--tf-seafeed); background:none; border:0; cursor:pointer; padding:14px 0 0; min-height:44px; }
-  table{ width:100%; border-collapse:collapse; font-size:13px; }
-  th{ text-align:right; font-size:11px; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.04em; padding:0 10px 10px; border-bottom:1px solid var(--border-subtle); }
+  .show-more{ font:inherit; font-size:14px; font-weight:700; color:var(--green-hi); background:none; border:0; cursor:pointer; padding:14px 0 0; min-height:44px; }
+
+  /* ---- tables ---- */
+  table{ width:100%; border-collapse:collapse; font-size:14px; }
+  th{ text-align:right; font-size:12px; font-weight:700; color:var(--text-muted); padding:0 10px 10px; border-bottom:1px solid var(--border-subtle); line-height:1.3; }
   th.l, td.l{ text-align:left; }
-  td{ text-align:right; padding:12px 10px; border-bottom:1px solid var(--border-subtle); font-variant-numeric:tabular-nums; vertical-align:top; }
+  td{ text-align:right; padding:13px 10px; border-bottom:1px solid var(--border-subtle); font-variant-numeric:tabular-nums; vertical-align:top; }
   tr:last-child td{ border-bottom:0; }
   td.mob{ font-weight:700; color:var(--text-heading); text-align:left; }
-  td.mob small{ display:block; font-weight:400; color:var(--text-muted); font-size:11px; margin-top:2px; }
-  td.num{ font-family:var(--font-display); font-size:15px; color:var(--text-heading); }
-  td.good{ color:var(--tf-seafeed); font-weight:700; } td.bad{ color:var(--tf-red); font-weight:700; }
-  td.note{ text-align:left; color:var(--text-muted); font-size:12px; }
-  .pill{ display:inline-block; font-size:10.5px; font-weight:700; padding:2px 8px; border-radius:999px; margin-left:8px; background:rgba(201,138,46,0.14); color:var(--tf-warning); text-transform:uppercase; letter-spacing:0.03em; }
-  .pill.closed{ background:var(--tf-slate-200); color:var(--tf-slate-600); }
-  /* Phones: tables become stacked cards */
+  td.mob small{ display:block; font-weight:400; color:var(--text-muted); font-size:12px; margin-top:2px; }
+  td.num{ font-family:var(--font-display); font-size:16px; color:var(--text-heading); }
+  td.good{ color:var(--green-hi); font-weight:700; } td.bad{ color:var(--tf-red); font-weight:700; }
+  td.note{ text-align:left; color:var(--text-muted); font-size:12.5px; }
+  .pill{ display:inline-block; font-size:11px; font-weight:700; padding:3px 9px; border-radius:999px; margin-left:8px; background:rgba(201,138,46,.16); color:#8a5d14; vertical-align:2px; }
+  .pill.closed{ background:rgba(13,27,42,.08); color:var(--text-muted); }
   @media (max-width:640px){
     table.stack, table.stack tbody, table.stack tr, table.stack td{ display:block; width:100%; }
     table.stack thead{ display:none; }
-    table.stack tr{ border:1px solid var(--border-subtle); border-radius:var(--radius-md); padding:10px 14px; margin-bottom:10px; background:var(--surface-card); }
-    table.stack td{ border:0; padding:6px 0; display:flex; justify-content:space-between; gap:16px; text-align:right; }
-    table.stack td[data-label]::before{ content:attr(data-label); color:var(--text-muted); font-size:12px; font-weight:400; text-align:left; }
-    table.stack td.mob{ font-size:15px; display:block; text-align:left; padding-bottom:8px; border-bottom:1px solid var(--border-subtle); margin-bottom:4px; }
+    table.stack tr{ border:1px solid var(--glass-edge); border-radius:var(--radius-md); padding:12px 16px; margin-bottom:10px; background:rgba(255,255,255,.55); }
+    table.stack td{ border:0; padding:7px 0; display:flex; justify-content:space-between; align-items:baseline; gap:16px; text-align:right; }
+    table.stack td[data-label]::before{ content:attr(data-label); color:var(--text-muted); font-family:var(--font-body); font-size:13px; font-weight:400; text-align:left; }
+    table.stack td.mob{ font-size:16px; display:block; text-align:left; padding-bottom:9px; border-bottom:1px solid var(--border-subtle); margin-bottom:4px; }
+    table.stack td.num{ font-size:18px; }
     table.stack td.note{ display:block; text-align:left; }
     table.stack td.note:empty{ display:none; }
-    table.stack td.na{ display:none; }          /* rows that don't apply to a Control mob */
-  }
-  .range{ display:flex; gap:8px; margin:-4px 0 14px; flex-wrap:wrap; }
-  .chip{ font:inherit; font-family:var(--font-display); font-size:12.5px; font-weight:700; padding:9px 16px; min-height:40px; border-radius:999px; border:1px solid var(--tf-slate-300); background:transparent; color:var(--text-muted); cursor:pointer; }
-  .chip[aria-pressed="true"]{ background:var(--tf-navy-900); border-color:var(--tf-navy-900); color:#fff; }
-  .chip:focus-visible{ outline:2px solid var(--tf-seafeed); outline-offset:2px; }
-  .grid-chart{ display:grid; grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr)); gap:14px; }
-  .chart-title{ font-family:var(--font-display); font-size:15px; font-weight:700; color:var(--text-heading); margin:0 0 2px; }
-  .chart-sub{ font-size:12px; color:var(--text-muted); margin:0 0 12px; line-height:1.45; }
-  .chart-box{ position:relative; height:260px; }
-  @media (max-width:520px){ .chart-box{ height:230px; } .card{ padding:18px 16px; } }
-  .empty{ font-size:12.5px; color:var(--text-muted); text-align:center; padding:36px 0; }
-  .about{ font-size:13px; line-height:1.6; }
-  .about h3{ font-family:var(--font-display); font-size:14px; margin:0 0 6px; color:var(--text-heading); }
-  .about p{ margin:0 0 10px; } .about p:last-child{ margin-bottom:0; }
-  .banner{ border-radius:var(--radius-md); padding:14px 18px; margin-bottom:18px; font-size:13px; background:rgba(192,57,43,0.08); color:var(--tf-red); border:1px solid rgba(192,57,43,0.25); }
-  .banner button{ font:inherit; margin-left:12px; cursor:pointer; background:none; border:0; color:inherit; text-decoration:underline; min-height:44px; }
-  footer{ margin-top:30px; font-size:11.5px; color:var(--text-muted); line-height:1.6; }
-  .install{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; border-radius:var(--radius-md); padding:14px 18px; margin-bottom:18px; font-size:13px; line-height:1.5; background:var(--surface-card); border:1px solid var(--border-subtle); box-shadow:var(--shadow-sm); }
-  .install strong{ color:var(--text-heading); }
-  .install .grow{ flex:1 1 220px; }
-  .install button{ font:inherit; font-family:var(--font-display); font-size:13px; font-weight:700; min-height:44px; padding:0 18px; border-radius:999px; cursor:pointer; border:1px solid var(--tf-slate-300); background:transparent; color:var(--text-muted); }
-  .install button.primary{ background:var(--tf-seafeed); border-color:var(--tf-seafeed); color:#fff; }
-  .offline{ border-radius:var(--radius-md); padding:12px 18px; margin-bottom:18px; font-size:13px; background:rgba(201,138,46,0.12); color:#8a5d14; border:1px solid rgba(201,138,46,0.35); }
-  /* ---- today / attention strip ---- */
-  .attn{ padding:6px 20px; }
-  .attn-head{ font-family:var(--font-display); font-size:15px; font-weight:700; color:var(--text-heading); margin:12px 0 4px; }
-  .attn-item{ display:flex; gap:12px; align-items:flex-start; padding:11px 0; border-top:1px solid var(--border-subtle); font-size:13.5px; line-height:1.45; }
-  .attn-item:first-of-type{ border-top:0; }
-  .dot{ flex:none; width:12px; height:12px; border-radius:50%; margin-top:4px; background:var(--tf-seafeed); }
-  .dot.amber{ background:var(--tf-warning); } .dot.red{ background:var(--tf-red); }
-  .attn-item b{ color:var(--text-heading); }
-  .actions{ display:flex; gap:10px; flex-wrap:wrap; margin-top:14px; }
-  .btn{ display:inline-flex; align-items:center; justify-content:center; min-height:46px; padding:0 20px; border-radius:999px; font-family:var(--font-display); font-size:14px; font-weight:700; text-decoration:none; cursor:pointer; border:1px solid var(--tf-slate-300); background:var(--surface-card); color:var(--text-heading); }
-  .btn.primary{ background:var(--tf-seafeed); border-color:var(--tf-seafeed); color:#fff; }
-  .btn:focus-visible{ outline:2px solid var(--tf-navy-900); outline-offset:2px; }
-  /* ---- growth by period ---- */
-  .win-chips{ display:flex; gap:6px; flex-wrap:wrap; margin:0 0 10px; }
-  .chip.sm{ font-size:11.5px; padding:6px 12px; min-height:34px; }
-  .status-line{ font-size:14px; line-height:1.5; color:var(--text-heading); margin:4px 0 14px; padding:12px 14px; border-radius:var(--radius-md); background:var(--surface-sunken); }
-  tr.sel td{ background:rgba(58,169,137,0.08); }
-  table.win-table td.mob{ cursor:pointer; }
-  tr.stale td{ color:var(--text-muted); }
-  tr.stale td.mob{ color:var(--text-muted); }
-  /* ---- planner + peers ---- */
-  .planner-row{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:12px; font-size:14px; }
-  .planner-row input{ font:inherit; font-size:16px; width:110px; min-height:44px; padding:0 12px; border-radius:var(--radius-md); border:1px solid var(--tf-slate-300); }
-  .plan-line{ font-size:13.5px; line-height:1.5; margin:8px 0; }
-  .plan-line b{ color:var(--text-heading); }
-  .peer{ display:grid; grid-template-columns:minmax(120px,1.2fr) 2fr auto; gap:10px; align-items:center; padding:9px 0; border-top:1px solid var(--border-subtle); font-size:13.5px; }
-  .peer:first-child{ border-top:0; }
-  .peer .bar{ height:10px; border-radius:6px; background:var(--tf-slate-200); position:relative; }
-  .peer .bar i{ position:absolute; top:0; bottom:0; border-radius:6px; }
-  .peer.me{ font-weight:700; color:var(--text-heading); }
-  .peer .val{ font-family:var(--font-display); font-variant-numeric:tabular-nums; min-width:64px; text-align:right; }
-  .ev-note{ font-size:11.5px; color:#8a5d14; margin-top:6px; }
-  @media print{
-    .install,.offline,.banner,.actions,.range,.win-chips,.chip,.show-more,.btn,#install-dismiss,.planner-row{ display:none !important; }
-    body{ background:#fff; } .mast{ -webkit-print-color-adjust:exact; print-color-adjust:exact; }
-    .card,.attn-item,.peer{ break-inside:avoid; } .grid-chart{ display:block; } .chart-box{ height:220px; }
+    table.stack td.na{ display:none; }
+    .card.has-stack{ background:transparent; border:0; box-shadow:none; -webkit-backdrop-filter:none; backdrop-filter:none; padding:0; }
   }
   .table-wrap{ overflow-x:auto; }
   .win-table th, .win-table td{ padding-left:6px; padding-right:6px; }
-  .win-table td.mob{ min-width:92px; }
-  @media (max-width:520px){ .win-table th{ font-size:9.5px; letter-spacing:0.02em; padding-left:4px; padding-right:4px; } .win-table td{ padding-left:4px; padding-right:4px; } .win-table td.mob small{ font-size:10.5px; } }
-  [hidden]{ display:none !important; }
-  /* jump bar, back to top, tools, small samples */
-  #totop{ position:fixed; right:calc(14px + env(safe-area-inset-right, 0px)); bottom:calc(76px + env(safe-area-inset-bottom, 0px)); z-index:40; width:46px; height:46px; border-radius:50%; border:0; background:var(--tf-navy-900); color:#fff; font-size:20px; box-shadow:0 2px 8px rgba(4,18,33,0.3); cursor:pointer; }
-  .tools{ display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
-  .mini{ font:inherit; font-size:12px; font-weight:700; color:#fff; background:transparent; border:1px solid rgba(255,255,255,0.45); border-radius:999px; padding:0 12px; min-height:36px; cursor:pointer; }
-  .mini[aria-pressed="true"]{ background:#fff; color:var(--tf-navy-900); }
+  .win-table td.mob{ min-width:96px; }
+  .win-table td.num{ font-size:17px; }
+  tr.sel td{ background:rgba(58,169,137,.10); }
+  tr.sel td:first-child{ box-shadow:inset 4px 0 0 var(--tf-seafeed); }
+  table.win-table tr{ cursor:pointer; }
   .win-table tr.smalln td.num{ color:var(--text-muted); font-weight:400; }
-  .win-table tr.smalln td.num.good{ color:var(--tf-seafeed); font-weight:700; } .win-table tr.smalln td.num.bad{ color:var(--tf-red); font-weight:700; }
-  .win-table tr.smalln td.mob small{ color:#9a6a1a; }
-  #ptr{ position:fixed; top:calc(10px + env(safe-area-inset-top, 0px)); left:50%; transform:translateX(-50%); z-index:70; background:var(--tf-navy-900); color:#fff; font-size:12px; font-weight:700; padding:8px 16px; border-radius:999px; box-shadow:0 2px 8px rgba(4,18,33,0.3); pointer-events:none; }
-  html{ overscroll-behavior-y:contain; }
-  tr.tr-t td{ background:rgba(58,169,137,0.10); } tr.tr-c td{ background:rgba(47,102,144,0.09); }
+  .win-table tr.smalln td.num.good{ color:var(--green-hi); font-weight:700; } .win-table tr.smalln td.num.bad{ color:var(--tf-red); font-weight:700; }
+  .win-table tr.smalln td.mob small{ color:#8a5d14; }
+  @media (max-width:520px){ .win-table th{ font-size:11px; padding-left:4px; padding-right:4px; } .win-table td{ padding-left:4px; padding-right:4px; } .win-table td.num{ font-size:16px; } }
+  .status-line{ font-family:var(--font-display); font-size:17px; font-weight:700; line-height:1.4; color:var(--text-heading); margin:0 0 14px; padding:14px 16px; border-radius:var(--radius-md); background:rgba(58,169,137,.12); border:1px solid rgba(58,169,137,.22); }
+  tr.stale td{ color:var(--text-muted); }
+  tr.stale td.mob{ color:var(--text-muted); }
   tr.tr-t td:first-child{ box-shadow:inset 4px 0 0 var(--tf-seafeed); } tr.tr-c td:first-child{ box-shadow:inset 4px 0 0 #2f6690; }
   @media (max-width:640px){
-    table.stack tr.tr-t{ background:rgba(58,169,137,0.10); border-left:4px solid var(--tf-seafeed); } table.stack tr.tr-c{ background:rgba(47,102,144,0.09); border-left:4px solid #2f6690; }
-    table.stack tr.tr-t td, table.stack tr.tr-c td{ background:none; } table.stack tr.tr-t td:first-child, table.stack tr.tr-c td:first-child{ box-shadow:none; }
+    table.stack tr.tr-t{ border-left:5px solid var(--tf-seafeed); } table.stack tr.tr-c{ border-left:5px solid #2f6690; }
+    table.stack tr.tr-t td:first-child, table.stack tr.tr-c td:first-child{ box-shadow:none; }
   }
-  html.big body{ zoom:1.15; }
-  .tab[hidden]{ display:none; }
-  html.hc{ --text-muted:#2b3a48; --border-subtle:#8c99a5; --tf-slate-200:#c3ccd4; --tf-seafeed:#1f7a5f; --tf-red:#a82a1d; --tf-warning:#9a6200; }
-  html.hc .kpi{ background:#e6ebef; border:1px solid #8c99a5; }
-  .tabbar{ position:fixed; left:0; right:0; bottom:0; z-index:50; display:grid; grid-template-columns:repeat(5,1fr); background:rgba(255,255,255,0.97); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); border-top:1px solid var(--border-subtle); padding:4px calc(6px + env(safe-area-inset-right, 0px)) calc(4px + env(safe-area-inset-bottom, 0px)) calc(6px + env(safe-area-inset-left, 0px)); }
-  .tabbar button{ position:relative; font:inherit; background:none; border:0; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; min-height:56px; color:var(--text-muted); -webkit-tap-highlight-color:transparent; }
-  .tabbar svg{ width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  .key{ display:flex; gap:16px; flex-wrap:wrap; font-size:13px; color:var(--text-muted); margin:0 0 12px; }
+  .key span{ display:inline-flex; align-items:center; gap:6px; } .key i{ width:12px; height:12px; border-radius:4px; background:var(--tf-seafeed); } .key i.c{ background:#2f6690; }
+
+  /* ---- charts ---- */
+  .grid-chart{ display:grid; grid-template-columns:repeat(auto-fit,minmax(min(440px,100%),1fr)); gap:14px; }
+  .chart-title{ font-family:var(--font-display); font-size:17px; font-weight:700; color:var(--text-heading); margin:0 0 4px; }
+  .chart-sub{ font-size:13px; color:var(--text-muted); margin:0 0 12px; line-height:1.5; }
+  .chart-box{ position:relative; height:270px; }
+  @media (max-width:520px){ .chart-box{ height:240px; } .card{ padding:18px 16px; } .hero{ padding:20px 18px 22px; } .hero .kpi-value{ font-size:58px; } .kpi-value{ font-size:32px; } .grid-kpi{ grid-template-columns:1fr 1fr; gap:12px; } .grid-kpi .kpi-value small{ display:block; margin:4px 0 0; } .kpi-label{ font-size:12.5px; } .kpi-note{ font-size:12.5px; } }
+  .empty{ font-size:14px; color:var(--text-muted); text-align:center; padding:30px 8px; line-height:1.5; }
+  .ev-note{ font-size:12.5px; color:#8a5d14; margin-top:8px; }
+
+  /* ---- planner ---- */
+  .planner-row{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:12px; font-size:15px; }
+  .planner-row input{ font:inherit; font-size:20px; font-family:var(--font-display); font-weight:700; width:130px; min-height:52px; padding:0 14px; border-radius:14px; border:1px solid rgba(13,27,42,.18); background:rgba(255,255,255,.85); color:var(--text-heading); }
+  .planner-row input:focus{ outline:3px solid var(--tf-seafeed); outline-offset:1px; }
+  .plan-line{ font-size:14.5px; line-height:1.55; margin:10px 0; }
+  .plan-line b{ color:var(--text-heading); }
+
+  /* ---- notices ---- */
+  .about{ font-size:14px; line-height:1.6; }
+  .about p{ margin:0 0 10px; } .about p:last-child{ margin-bottom:0; }
+  .banner{ border-radius:var(--radius-md); padding:14px 18px; margin-bottom:14px; font-size:14px; background:rgba(192,57,43,0.10); color:var(--tf-red); border:1px solid rgba(192,57,43,0.25); }
+  .banner button{ font:inherit; margin-left:12px; cursor:pointer; background:none; border:0; color:inherit; text-decoration:underline; min-height:44px; font-weight:700; }
+  .offline{ border-radius:var(--radius-md); padding:13px 18px; margin-bottom:14px; font-size:14px; line-height:1.5; background:rgba(201,138,46,0.14); color:#7a5210; border:1px solid rgba(201,138,46,0.35); }
+  .install{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; padding:14px 18px; margin-bottom:14px; font-size:14px; line-height:1.5; }
+  .install strong{ color:var(--text-heading); }
+  .install .grow{ flex:1 1 220px; }
+  .install button{ font:inherit; font-family:var(--font-display); font-size:14px; font-weight:700; min-height:46px; padding:0 18px; border-radius:999px; cursor:pointer; border:1px solid rgba(13,27,42,.15); background:transparent; color:var(--text-muted); }
+  .install button.primary{ background:var(--tf-seafeed); border-color:var(--tf-seafeed); color:#fff; }
+  footer{ margin-top:30px; font-size:13px; color:var(--text-muted); line-height:1.6; text-align:center; }
+  footer a{ color:var(--green-hi); font-weight:700; }
+
+  /* ---- floating buttons ---- */
+  #totop{ position:fixed; right:calc(16px + env(safe-area-inset-right, 0px)); bottom:calc(96px + env(safe-area-inset-bottom, 0px)); z-index:40; width:48px; height:48px; border-radius:50%; border:1px solid var(--glass-edge); background:rgba(255,255,255,.75); -webkit-backdrop-filter:var(--glass-blur); backdrop-filter:var(--glass-blur); color:var(--tf-navy-900); font-size:20px; box-shadow:0 6px 18px rgba(4,18,33,.14); cursor:pointer; }
+  #ptr{ position:fixed; top:calc(10px + env(safe-area-inset-top, 0px)); left:50%; transform:translateX(-50%); z-index:70; background:var(--tf-navy-900); color:#fff; font-size:13px; font-weight:700; padding:9px 18px; border-radius:999px; box-shadow:0 2px 8px rgba(4,18,33,0.3); pointer-events:none; }
+
+  /* ---- tab bar: floating glass, one-thumb ---- */
+  .tabbar{ position:fixed; z-index:50; left:calc(10px + env(safe-area-inset-left, 0px)); right:calc(10px + env(safe-area-inset-right, 0px)); bottom:calc(10px + env(safe-area-inset-bottom, 0px));
+    display:grid; grid-template-columns:repeat(5,1fr); gap:2px; padding:6px; border-radius:24px;
+    background:rgba(255,255,255,.72); -webkit-backdrop-filter:blur(24px) saturate(180%); backdrop-filter:blur(24px) saturate(180%);
+    border:1px solid rgba(255,255,255,.9); box-shadow:0 10px 32px rgba(4,18,33,.16), 0 1px 0 rgba(255,255,255,.8) inset; }
+  .tabbar button{ position:relative; font:inherit; background:none; border:0; border-radius:18px; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; min-height:58px; color:var(--text-muted); -webkit-tap-highlight-color:transparent; }
+  .tabbar svg{ width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
   .tabbar circle{ fill:currentColor; stroke:none; }
-  .tabbar span{ font-size:11px; font-weight:700; letter-spacing:0.02em; }
-  .tabbar button[aria-selected="true"]{ color:var(--tf-seafeed); }
-  .tabbar button[aria-selected="true"]::before{ content:""; position:absolute; top:0; left:26%; right:26%; height:3px; border-radius:0 0 3px 3px; background:var(--tf-seafeed); }
-  .tabbar .badge{ position:absolute; top:7px; left:calc(50% + 7px); width:10px; height:10px; border-radius:50%; background:var(--tf-warning); border:2px solid #fff; }
+  .tabbar span{ font-size:11.5px; font-weight:700; }
+  .tabbar button[aria-selected="true"]{ background:var(--tf-navy-900); color:#fff; box-shadow:0 4px 12px rgba(4,18,33,.25); }
+  .tabbar button[aria-selected="true"] svg{ stroke:var(--mint); } .tabbar button[aria-selected="true"] circle{ fill:var(--mint); }
+  .tabbar .badge{ position:absolute; top:7px; left:calc(50% + 7px); width:11px; height:11px; border-radius:50%; background:var(--tf-warning); border:2px solid #fff; }
   .tabbar .badge.red{ background:var(--tf-red); }
   .tab{ animation:tabin .18s ease-out; }
   @keyframes tabin{ from{ opacity:0; transform:translateY(4px); } to{ opacity:1; transform:none; } }
-  @media (min-width:900px){ .tabbar{ left:50%; right:auto; transform:translateX(-50%); width:560px; border:1px solid var(--border-subtle); border-radius:16px 16px 0 0; } }
-  @media print{ .tabbar, #totop, #ptr{ display:none !important; } html.big body{ zoom:1; } }
+  @media (min-width:900px){ .tabbar{ left:50%; right:auto; transform:translateX(-50%); width:600px; bottom:16px; } .mast h1{ font-size:32px; } .hero .kpi-value{ font-size:76px; } }
+  html.big body{ zoom:1.15; }
+  html.hc{ --text-muted:#2b3a48; --border-subtle:#8c99a5; --tf-seafeed:#1f7a5f; --tf-red:#a82a1d; --tf-warning:#9a6200; }
+
+  @media print{
+    .install,.offline,.banner,.actions,.range,.win-chips,.chip,.show-more,.btn,#install-dismiss,.planner-row,.tabbar,#totop,#ptr{ display:none !important; }
+    html{ background:#fff !important; } html.big body{ zoom:1; }
+    .card, details.ribbon{ background:#fff !important; box-shadow:none !important; border:1px solid #dde4ea !important; -webkit-backdrop-filter:none !important; backdrop-filter:none !important; }
+    .hero{ -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    .card,.attn-item{ break-inside:avoid; } .grid-chart{ display:block; } .chart-box{ height:220px; }
+  }
 </style>
 </head>
 <body>
 <div id="ptr" role="status" hidden>Pull down to refresh</div>
 <header class="mast"><div class="mast-inner">
-  <h1>Bowood Farm</h1>
-  <p><span id="asof"></span></p>
+  <div class="mast-logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 19c0-8 5-13 14-14 0 9-5 14-13 14M5 19c2-4 5-7 9-9"/></svg></div>
+  <div>
+    <p class="eyebrow">Low Emissions Livestock Project</p>
+    <h1>Bowood Farm</h1>
+    <p class="asof"><span id="asof"></span></p>
+  </div>
 </div></header>
 <button id="totop" type="button" aria-label="Back to top" hidden>&#8593;</button>
 
@@ -241,47 +291,56 @@
   <div class="banner" id="err" hidden role="alert"><span id="err-msg"></span><button id="retry" type="button">Try again</button></div>
 
 <div class="tab" id="tab-home" data-tab="home">
-  <div class="label" id="s-today">Today</div>
-  <section class="card plain attn" id="attn" aria-live="polite"><div class="empty">Loading…</div></section>
-  <div class="actions actions-fill"></div>
+  <div class="home-top">
+    <section class="card kpi hero" aria-live="polite">
+      <p class="hero-q">Is the Treatment mob growing faster?</p>
+      <div class="win-chips" id="win-chips" role="group" aria-label="Period"></div>
+      <p class="kpi-label" id="k1-label">Treatment vs Control growth</p>
+      <p class="kpi-value skel" id="k1">0.00</p>
+      <p class="kpi-note skel" id="k1n">loading note</p>
+    </section>
+    <div class="home-side">
+      <section class="card attn" id="attn" aria-live="polite"><div class="empty">Loading…</div></section>
+      <div class="actions actions-fill"></div>
+    </div>
+  </div>
 
-  <div class="label">Headline figures</div>
+  <div class="label" id="s-today">Your mobs at a glance</div>
   <section class="grid-kpi" aria-live="polite">
-    <div class="card kpi hero"><p class="kpi-label" id="k1-label">Treatment vs Control growth</p><div class="win-chips" id="win-chips" role="group" aria-label="Period"></div><p class="kpi-value skel" id="k1">0.00</p><p class="kpi-note skel" id="k1n">loading note</p></div>
-    <div class="card kpi"><p class="kpi-label">Treatment average weight</p><p class="kpi-value skel" id="k2">000</p><p class="kpi-note skel" id="k2n">loading</p></div>
-    <div class="card kpi"><p class="kpi-label">Control average weight</p><p class="kpi-value skel" id="k5">000</p><p class="kpi-note skel" id="k5n">loading</p></div>
-    <div class="card kpi" id="card-k3"><p class="kpi-label">Lick block consumption</p><p class="kpi-value skel" id="k3">000</p><p class="kpi-note skel" id="k3n">loading</p></div>
-    <div class="card kpi" id="card-k4"><p class="kpi-label">CO<sub>2</sub>e abated per day</p><p class="kpi-value skel" id="k4">0.00</p><p class="kpi-note skel" id="k4n">loading</p></div>
-    <div class="card kpi" id="card-k34" hidden><p class="kpi-label">Lick block and CO<sub>2</sub>e per day</p><p class="kpi-note" style="font-size:13px;margin-top:0">Appear after the second block visit.</p></div>
-    <div class="card kpi" id="card-k6"><p class="kpi-label">Total CO<sub>2</sub>e abated</p><p class="kpi-value skel" id="k6">00</p><p class="kpi-note skel" id="k6n">loading</p></div>
+    <div class="card kpi"><p class="tag"><i></i>Treatment</p><p class="kpi-label">Average weight</p><p class="kpi-value skel" id="k2">000</p><p class="kpi-note skel" id="k2n">loading</p></div>
+    <div class="card kpi"><p class="tag"><i class="ctl"></i>Control</p><p class="kpi-label">Average weight</p><p class="kpi-value skel" id="k5">000</p><p class="kpi-note skel" id="k5n">loading</p></div>
+    <div class="card kpi" id="card-k3"><p class="tag"><i></i>Treatment</p><p class="kpi-label">Lick block eaten</p><p class="kpi-value skel" id="k3">000</p><p class="kpi-note skel" id="k3n">loading</p></div>
+    <div class="card kpi" id="card-k4"><p class="tag"><i></i>Treatment</p><p class="kpi-label">Emissions avoided each day</p><p class="kpi-value skel" id="k4">0.00</p><p class="kpi-note skel" id="k4n">loading</p></div>
+    <div class="card kpi wide" id="card-k34" hidden><p class="kpi-label">Lick block eaten and emissions avoided</p><p class="kpi-note" style="font-size:14px;margin-top:0">These appear after the second block visit.</p></div>
+    <div class="card kpi wide" id="card-k6"><p class="kpi-label">Total emissions avoided (CO<sub>2</sub>e)</p><p class="kpi-value skel" id="k6">00</p><p class="kpi-note skel" id="k6n">loading</p></div>
   </section>
 
 </div>
 <div class="tab" id="tab-growth" data-tab="growth" hidden>
-  <div class="label" id="s-growth">Growth by period</div>
-  <section class="card plain">
+  <div class="label" id="s-growth">Growth: Treatment vs Control</div>
+  <section class="card">
     <p class="status-line" id="status-line">Loading…</p>
     <div class="table-wrap"><table class="win-table">
-      <thead><tr><th class="l">Period</th><th>Treatment</th><th>Control</th><th>Difference</th></tr></thead>
+      <thead><tr><th class="l">Period</th><th>Treatment<br>kg/day</th><th>Control<br>kg/day</th><th>Difference</th></tr></thead>
       <tbody id="win-rows"></tbody>
     </table></div>
-    <p class="chart-sub" id="win-foot" style="margin-top:12px"></p>
+    <p class="chart-sub" id="win-foot" style="margin:12px 0 0"></p>
   </section>
 
   <div class="label" id="s-mobs">Your mobs</div>
-  <section class="card plain">
+  <section class="card has-stack">
     <p class="chart-sub" id="cohort-note" hidden style="margin:0 0 12px"></p>
     <table class="stack">
-      <thead><tr><th class="l">Mob</th><th>Weight (kg)</th><th>Growth (kg/day)</th><th>vs Control (kg/day)</th><th>Lick block (g/head/day)</th><th>CO<sub>2</sub>e abated (kg/head/day)</th><th class="l">Notes</th></tr></thead>
+      <thead><tr><th class="l">Mob</th><th>Weight (kg)</th><th>Growth (kg/day)</th><th>vs Control (kg/day)</th><th>Lick block (g/head/day)</th><th>Emissions avoided (kg CO<sub>2</sub>e/head/day)</th><th class="l">Notes</th></tr></thead>
       <tbody id="mob-rows"><tr><td colspan="7"><div class="empty">Loading…</div></td></tr></tbody>
     </table>
   </section>
   <details class="ribbon" id="closed-mobs" hidden>
-    <summary><span>Closed cohorts</span><span class="count" id="closed-count"></span><span class="chev" aria-hidden="true"></span></summary>
+    <summary><span>Finished cohorts</span><span class="count" id="closed-count"></span><span class="chev" aria-hidden="true"></span></summary>
     <div class="ribbon-body">
-      <p class="chart-sub" style="margin-top:14px">Whole-trial growth, compared over the same days. Weight is the last reading.</p>
+      <p class="chart-sub" style="margin-top:14px">Growth over the whole cohort, compared over the same days. Weight is the last reading.</p>
       <table class="stack">
-        <thead><tr><th class="l">Mob</th><th>Weight (kg)</th><th>Growth (kg/day)</th><th>vs Control (kg/day)</th><th>Lick block (g/head/day)</th><th>CO<sub>2</sub>e abated (kg/head/day)</th><th class="l">Notes</th></tr></thead>
+        <thead><tr><th class="l">Mob</th><th>Weight (kg)</th><th>Growth (kg/day)</th><th>vs Control (kg/day)</th><th>Lick block (g/head/day)</th><th>Emissions avoided (kg CO<sub>2</sub>e/head/day)</th><th class="l">Notes</th></tr></thead>
         <tbody id="closed-rows"></tbody>
       </table>
     </div>
@@ -290,35 +349,37 @@
   <div class="label">Over time</div>
   <div class="range" role="group" aria-label="Time range"></div>
   <section class="grid-chart">
-    <div class="card plain"><h2 class="chart-title">Average weight</h2><p class="chart-sub">Average liveweight, kg.</p><div class="chart-box"><canvas id="c-wt"></canvas></div><div class="empty" id="e-wt" hidden></div></div>
-    <div class="card plain"><h2 class="chart-title">Growth rate</h2><p class="chart-sub">kg per head per day, 14-day average.</p><div class="chart-box"><canvas id="c-adg"></canvas></div><div class="empty" id="e-adg" hidden></div></div>
-    <div class="card plain"><h2 class="chart-title">Treatment advantage: 14-day trend</h2><p class="chart-sub">Treatment minus Control growth. Above zero means Treatment is growing faster.</p><div class="chart-box"><canvas id="c-diff"></canvas></div><div class="empty" id="e-diff" hidden></div></div>
+    <div class="card"><h2 class="chart-title">Average weight</h2><p class="chart-sub">Average liveweight, kg.</p><div class="chart-box"><canvas id="c-wt"></canvas></div><div class="empty" id="e-wt" hidden></div></div>
+    <div class="card"><h2 class="chart-title">Growth rate</h2><p class="chart-sub">kg per head per day, 14-day average.</p><div class="chart-box"><canvas id="c-adg"></canvas></div><div class="empty" id="e-adg" hidden></div></div>
+    <div class="card"><h2 class="chart-title">How far ahead is Treatment?</h2><p class="chart-sub">Treatment growth minus Control growth. Above the line means Treatment is growing faster.</p><div class="chart-box"><canvas id="c-diff"></canvas></div><div class="empty" id="e-diff" hidden></div></div>
   </section>
-  <p class="ev-note" id="ev-note" hidden>Dashed vertical lines mark events logged for your farm.</p>
+  <p class="ev-note" id="ev-note" hidden>Dashed lines mark events logged for your farm.</p>
 
-  <div class="label">Mob planner</div>
-  <section class="card plain">
-    <div class="planner-row"><label for="target"><b>Target weight</b></label><input id="target" type="number" inputmode="numeric" min="100" max="1000" step="10" placeholder="e.g. 450"><span>kg</span></div>
+  <div class="label">When will they hit target weight?</div>
+  <section class="card">
+    <div class="planner-row"><label for="target"><b>Target weight</b></label><input id="target" type="number" inputmode="numeric" min="100" max="1000" step="10" placeholder="450"><span>kg</span></div>
     <div id="plan-out"><p class="plan-line">Enter a target weight to see roughly when each mob will reach it.</p></div>
-    <p class="chart-sub" style="margin-top:10px">A rough guide: assumes the recent 30-day growth rate continues.</p>
+    <p class="chart-sub" style="margin:10px 0 0">A rough guide: assumes the last 30 days' growth keeps going.</p>
   </section>
 
 </div>
 <div class="tab" id="tab-blocks" data-tab="blocks" hidden>
-  <div class="label">Lick block tracker</div>
+  <div class="label">Lick blocks in stock</div>
   <section class="stock-grid" id="stock-cards" aria-live="polite"></section>
-  <div class="card plain" style="margin-top:14px">
-    <h2 class="chart-title">By trough</h2>
-    <p class="chart-sub">Last visit at each spot. Green = Treatment, blue = Control. Grey text = over 28 days ago.</p>
+  <div class="actions actions-fill" style="margin-top:14px"></div>
+  <div class="label">At each trough</div>
+  <div class="card has-stack">
+    <p class="chart-sub">The last visit at each spot. Grey means over 28 days ago.</p>
+    <div class="key"><span><i></i>Treatment</span><span><i class="c"></i>Control</span></div>
     <table class="stack">
       <thead><tr><th class="l">Where</th><th class="l">Mob</th><th>Last visit</th><th>Days since</th><th>Eaten at last visit (g/head/day)</th></tr></thead>
       <tbody id="trough-rows"></tbody>
     </table>
   </div>
   <details class="ribbon" id="ribbon">
-    <summary><span>Placement history</span><span class="count" id="ribbon-count"></span><span class="chev" aria-hidden="true"></span></summary>
+    <summary><span>Every block put out</span><span class="count" id="ribbon-count"></span><span class="chev" aria-hidden="true"></span></summary>
     <div class="ribbon-body">
-      <p class="chart-sub" style="margin-top:14px">One row per block put out.</p>
+      <p class="chart-sub" style="margin-top:14px">One row per block put out, newest first.</p>
       <table class="stack">
         <thead><tr><th class="l">Date</th><th class="l">Mob</th><th class="l">Where</th><th>Blocks</th><th>Head</th><th>Days since last visit</th><th>Eaten from this block (g/head/day)</th></tr></thead>
         <tbody id="placement-rows"></tbody>
@@ -329,18 +390,18 @@
 
 </div>
 <div class="tab" id="tab-co2" data-tab="co2" hidden>
-  <div class="label">CO<sub>2</sub>e abated</div>
+  <div class="label">Emissions avoided</div>
   <section class="grid-kpi" id="co2-cards" aria-live="polite"></section>
   <div class="label">Over time</div>
   <div class="range" role="group" aria-label="Time range"></div>
   <section class="grid-chart">
-    <div class="card plain"><h2 class="chart-title">CO<sub>2</sub>e abated</h2><p class="chart-sub">kg of CO<sub>2</sub>e avoided per head per day on Treatment mobs.</p><div class="chart-box"><canvas id="c-ch4"></canvas></div><div class="empty" id="e-ch4" hidden></div></div>
-    <div class="card plain"><h2 class="chart-title">Lick block consumption</h2><p class="chart-sub">Grams per head per day, at each block visit.</p><div class="chart-box"><canvas id="c-lick"></canvas></div><div class="empty" id="e-lick" hidden></div></div>
+    <div class="card"><h2 class="chart-title">Emissions avoided</h2><p class="chart-sub">kg of CO<sub>2</sub>e avoided per head per day on Treatment mobs.</p><div class="chart-box"><canvas id="c-ch4"></canvas></div><div class="empty" id="e-ch4" hidden></div></div>
+    <div class="card"><h2 class="chart-title">Lick block eaten</h2><p class="chart-sub">Grams per head per day, at each block visit.</p><div class="chart-box"><canvas id="c-lick"></canvas></div><div class="empty" id="e-lick" hidden></div></div>
   </section>
   <details class="ribbon" id="co2-how">
-    <summary><span>How CO<sub>2</sub>e is worked out</span><span class="count">Modelled estimate, not measured</span><span class="chev" aria-hidden="true"></span></summary>
+    <summary><span>How this is worked out</span><span class="count">An estimate, not measured</span><span class="chev" aria-hidden="true"></span></summary>
     <div class="ribbon-body about">
-    <p>CO<sub>2</sub>e abatement is modelled, not measured directly. It estimates the methane avoided from each mob's lick block intake, using the Sea Forest product specification and a baseline emissions estimate from published research, then converts that to carbon dioxide equivalent (CO<sub>2</sub>e) using the standard 100-year warming factor for methane (<span class="gwp">28</span>). It is an estimate and will be refined as the trial continues. Total CO<sub>2</sub>e abated is the methane avoided per head to date, times the number of Treatment head, times that factor.</p>
+    <p>Emissions avoided is an estimate, not a measurement. It works out the methane avoided from how much lick block each mob eats, using the Sea Forest product specification and a baseline emissions figure from published research. That methane is then turned into carbon dioxide equivalent (CO<sub>2</sub>e) using the standard 100-year warming factor for methane (<span class="gwp">28</span>). The estimate will be refined as the Project continues. Total emissions avoided is the methane avoided per head to date, times the number of Treatment head, times that factor.</p>
     </div>
   </details>
 </div>
@@ -348,30 +409,30 @@
   <div class="label">Weather</div>
   <div class="range" role="group" aria-label="Time range"></div>
   <section class="grid-chart">
-    <div class="card plain"><h2 class="chart-title">Rain and temperature</h2><p class="chart-sub">Daily rain (mm) and highest temperature (&deg;C). Amber dots mark heat stress.</p><div class="chart-box"><canvas id="c-wx"></canvas></div><div class="empty" id="e-wx" hidden></div></div>
+    <div class="card"><h2 class="chart-title">Rain and temperature</h2><p class="chart-sub">Daily rain (mm) and top temperature (&deg;C). Amber dots mark heat stress days.</p><div class="chart-box"><canvas id="c-wx"></canvas></div><div class="empty" id="e-wx" hidden></div></div>
   </section>
   <div class="label">Your data</div>
-  <section class="card plain">
-    <div class="actions" style="margin-top:6px"><button class="btn" id="dl-csv" type="button">Download my data (CSV)</button><button class="btn" id="print-btn" type="button">Print or save as PDF</button><button class="btn" id="share-btn" type="button">Share a summary</button></div>
-    <p class="chart-sub" id="share-msg" hidden style="margin-top:8px"></p>
+  <section class="card">
+    <div class="actions actions-more"><button class="btn" id="dl-csv" type="button">Download my data (CSV)</button><button class="btn" id="print-btn" type="button">Print or save as PDF</button><button class="btn" id="share-btn" type="button">Share a summary</button></div>
+    <p class="chart-sub" id="share-msg" hidden style="margin-top:10px"></p>
   </section>
 
   <details class="ribbon about-fold" id="about">
-    <summary><span>About this data</span><span class="count">How to read it</span><span class="chev" aria-hidden="true"></span></summary>
+    <summary><span>About these figures</span><span class="count">How to read them</span><span class="chev" aria-hidden="true"></span></summary>
     <div class="ribbon-body about">
-    <p>Each mob is one set of OptiWeigh scales. The Growth tab compares Treatment and Control over the same days. The charts use a smoother 14-day trend, so they can differ slightly.</p>
-    <p>Early data means a mob has been live under 14 days, so figures are noisy. A dash means not available yet; lick block use needs two block visits.</p>
+    <p>Each mob is weighed by its own set of OptiWeigh scales. The Growth tab compares Treatment and Control over the same days. The charts use a smoother 14-day trend, so they can differ slightly.</p>
+    <p>"Early data" means a mob has been weighed for under 14 days, so its figures jump around. A dash means a figure is not available yet. Lick block figures need two block visits.</p>
     <p>Blocks in stock are blocks delivered minus blocks put out.</p>
     </div>
   </details>
 </div>
-  <footer>Tasmanian Low Emissions Livestock project. Data refreshes daily. Questions or need more blocks? Email <a href="mailto:jonathan.jones@tasfarmers.com.au">jonathan.jones@tasfarmers.com.au</a>.</footer>
+  <footer>Tasmanian Low Emissions Livestock Project. Figures update every morning.<br>Questions or need more blocks? Email <a href="mailto:jonathan.jones@tasfarmers.com.au">jonathan.jones@tasfarmers.com.au</a></footer>
 </main>
 <nav class="tabbar" id="tabbar" aria-label="Sections">
   <button type="button" data-tab="home" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 10v9.5h13V10"/></svg><span>Home</span><i class="badge" hidden></i></button>
   <button type="button" data-tab="growth" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 19.5h17M5 15l4.5-5 3.5 3L19 6.5M15 6.5h4v4"/></svg><span>Growth</span><i class="badge" hidden></i></button>
   <button type="button" data-tab="blocks" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 20 8v8l-8 4.5L4 16V8l8-4.5ZM4 8l8 4.5L20 8M12 12.5v8"/></svg><span>Blocks</span><i class="badge" hidden></i></button>
-  <button type="button" data-tab="co2" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19c0-8 5-13 14-14 0 9-5 14-13 14M5 19c2-4 5-7 9-9"/></svg><span>CO&#8322;e</span><i class="badge" hidden></i></button>
+  <button type="button" data-tab="co2" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19c0-8 5-13 14-14 0 9-5 14-13 14M5 19c2-4 5-7 9-9"/></svg><span>Emissions</span><i class="badge" hidden></i></button>
   <button type="button" data-tab="more" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="18.5" cy="12" r="1.4"/></svg><span>More</span><i class="badge" hidden></i></button>
 </nav>
 
@@ -444,7 +505,7 @@ function load(){
   })))
     .then(init)
     .catch(function(){
-      $('err-msg').textContent = 'Your trial data could not be loaded just now.';
+      $('err-msg').textContent = 'Your farm data could not be loaded just now. Check your signal and try again.';
       $('err').hidden = false; ptrDone();
       ['k1','k2','k3','k4','k5','k6'].forEach(function(id){ var e = $(id); e.classList.remove('skel'); e.textContent = '—'; $(id+'n').classList.remove('skel'); $(id+'n').textContent = ''; });
     });
@@ -466,7 +527,7 @@ function init(){
   var keys = {}; D.mobs.forEach(function(m){ keys[m.mob_key] = 1; });
   D.daily = D.daily.filter(function(r){ return keys[r.mob_key]; });
   D.mobs.sort(function(a,b){ return a.farm_name < b.farm_name ? -1 : a.farm_name > b.farm_name ? 1 : (a.treatment < b.treatment ? 1 : -1); });
-  if (!D.mobs.length){ $('err-msg').textContent = 'No trial data found for ' + FARM + ' yet.'; $('retry').hidden = true; $('err').hidden = false; }
+  if (!D.mobs.length){ $('err-msg').textContent = 'No figures for ' + FARM + ' yet.'; $('retry').hidden = true; $('err').hidden = false; }
 
   Array.prototype.forEach.call(document.querySelectorAll('.range'), function(rg){
     rg.innerHTML = '';
@@ -485,7 +546,7 @@ function init(){
   $('dl-csv').onclick = downloadCsv;
   $('print-btn').onclick = function(){ window.print(); };
   var asof = Math.max.apply(null, D.latest.map(function(r){ return r.as_of_date || 0; }));
-  $('asof').textContent = (asof ? 'Figures as of ' + new Date(asof).toLocaleDateString('en-AU', { day:'numeric', month:'short', year:'numeric', timeZone:'UTC' }) + ' · ' : '') + 'checked ' + new Date().toLocaleTimeString('en-AU', { hour:'numeric', minute:'2-digit' });
+  $('asof').textContent = (asof ? 'Updated ' + new Date(asof).toLocaleDateString('en-AU', { day:'numeric', month:'short', year:'numeric', timeZone:'UTC' }) + ' · ' : '') + 'checked ' + new Date().toLocaleTimeString('en-AU', { hour:'numeric', minute:'2-digit' });
   ptrDone();
   render();
 }
@@ -537,7 +598,7 @@ function renderKpis(){
     var rd = Math.round(g.diff_kg * 100) / 100, cls = rd > 0 ? 'good' : (rd < 0 ? 'bad' : '');   // teal if positive, red if negative
     var smallN = isSmall ? ' · small sample' : '';
     setKpi('k1', sgn(g.diff_kg,2) + '<small>kg/day</small>',
-      'Treatment ' + nf(g.seafeed_adg_kg,2) + ' vs Control ' + nf(g.control_adg_kg,2) + ' kg/day · ' + (g.seafeed_animals || '?') + ' and ' + (g.control_animals || '?') + ' animals' + smallN, cls);
+      (g.diff_kg > 0 ? 'Treatment is growing faster. ' : g.diff_kg < 0 ? 'Control is growing faster. ' : '') + 'Treatment ' + nf(g.seafeed_adg_kg,2) + ' vs Control ' + nf(g.control_adg_kg,2) + ' kg a day, from ' + (g.seafeed_animals || '?') + ' and ' + (g.control_animals || '?') + ' animals' + smallN + '.', cls);
   } else {
     setKpi('k1', '—', ((g && g.note) || s.data_quality_note || 'Not enough data yet for this period.') + cohort);
   }
@@ -559,7 +620,7 @@ function renderKpis(){
     var kg = seaMobs.reduce(function(sum, r){ return sum + r.ch4_abated_cum_kg_per_head * r.head_count * GWP; }, 0);
     var shown = kg >= 1000 ? nf(kg / 1000, 2) + '<small>t CO<sub>2</sub>e</small>' : Math.round(kg).toLocaleString('en-AU') + '<small>kg CO<sub>2</sub>e</small>';
     var tonnes = kg / 1000, ms = [100, 50, 25, 10, 5, 1].filter(function(m){ return tonnes >= m; })[0];
-    setKpi('k6', shown, 'Since the trial began. An estimate.' + (ms ? ' Passed ' + ms + (ms === 1 ? ' tonne.' : ' tonnes.') : ''));
+    setKpi('k6', shown, 'Since the Project began. An estimate.' + (ms ? ' Passed ' + ms + (ms === 1 ? ' tonne.' : ' tonnes.') : ''));
   }
 }
 
@@ -605,7 +666,7 @@ function renderTable(){
   function cell(label, val, cls){ return '<td class="num ' + cls + (val === '—' ? ' na' : '') + '" data-label="' + label + '">' + val + '</td>'; }
   function rowHtml(r, final){
     var m = meta[r.mob_key] || {};
-    var pill = m.status === 'Closed' ? '<span class="pill closed">Closed</span>' : (m.is_early_data && m.status === 'Active' ? '<span class="pill">Early data</span>' : '');
+    var pill = m.status === 'Closed' ? '<span class="pill closed">Finished</span>' : (m.is_early_data && m.status === 'Active' ? '<span class="pill">Early data</span>' : '');
     var v = r.adg_vs_control_kg, sf = r.treatment === 'seafeed', growth = r.adg_14d_kg;
     if (final) {   // closed cohort: whole-cohort matched figures, not the last fortnight
       var g = growthFor(r.farm_name, 9999);
@@ -615,7 +676,7 @@ function renderTable(){
     return '<tr><td class="mob">' + title + pill + '<small>' + (r.head_count ? r.head_count + ' head' : '') + '</small></td>' +
       cell('Weight (kg)', nf(r.weight_kg_14d,0), '') + cell('Growth (kg/day)', nf(growth,2), '') +
       cell('vs Control (kg/day)', sf ? sgn(v,2) : '—', !sf ? 'na' : v == null ? '' : v > 0 ? 'good' : 'bad') +
-      cell('Lick block (g/head/day)', nf(r.consumption_g_per_hd_day_30d,0), '') + cell('CO2e abated (kg/head/day)', sf && r.ch4_abated_g_per_hd_day_30d != null ? nf(r.ch4_abated_g_per_hd_day_30d * GWP / 1000,2) : '—', sf ? '' : 'na') +
+      cell('Lick block eaten (g/head/day)', nf(r.consumption_g_per_hd_day_30d,0), '') + cell('Emissions avoided (kg CO2e/head/day)', sf && r.ch4_abated_g_per_hd_day_30d != null ? nf(r.ch4_abated_g_per_hd_day_30d * GWP / 1000,2) : '—', sf ? '' : 'na') +
       '<td class="note">' + esc(/^(Early data|Cohort closed)/.test(r.data_quality_note || '') ? '' : (r.data_quality_note || '')) + '</td></tr>';
   }
   var isClosed = function(r){ return (meta[r.mob_key] || {}).status === 'Closed'; };
@@ -623,7 +684,7 @@ function renderTable(){
   if (multiCohort) {
     var ended = {}; rows.filter(isClosed).forEach(function(r){ var n = r.cohort || r.farm_name; if (!ended[n] || (r.as_of_date || 0) > ended[n]) ended[n] = r.as_of_date || 0; });
     var en = Object.keys(ended).map(function(n){ return n + ' finished ' + (ended[n] ? new Date(ended[n]).toLocaleDateString('en-AU', { day:'numeric', month:'short', timeZone:'UTC' }) : 'earlier'); });
-    cn.textContent = en.length ? en.join('; ') + ' (a cohort is one group of animals). Results are under Closed cohorts.' : 'A cohort is one group of animals going through the trial.';
+    cn.textContent = en.length ? en.join('; ') + ' (a cohort is one group of animals). Their results are under Finished cohorts.' : 'A cohort is one group of animals going through the Project.';
     cn.hidden = false;
   } else cn.hidden = true;
   var open = rows.filter(function(r){ return !isClosed(r); }), closed = rows.filter(isClosed);
@@ -641,7 +702,7 @@ function baseOptions(multi, yTitle, dp, zero){
       generateLabels:function(chart){ return Chart.defaults.plugins.legend.labels.generateLabels(chart).map(function(it){ var ds = chart.data.datasets[it.datasetIndex] || {}; it.pointStyle = 'line'; it.lineWidth = 3; it.lineDash = ds.borderDash || []; it.strokeStyle = ds.borderColor; return it; }); } } },
               tooltip:{ callbacks:{ label:function(c){ return ' ' + c.dataset.label + ': ' + (c.parsed.y == null ? '—' : c.parsed.y.toFixed(dp == null ? 2 : dp)); } } } },
     scales:{ x:{ grid:{ display:false }, border:{ display:false }, ticks:{ maxTicksLimit:5, maxRotation:0, color:SLATE_D, font:{ size:11 } } },
-             y:{ grid:{ color:zero ? function(c){ return c.tick && c.tick.value === 0 ? '#8a98a6' : '#eef1f4'; } : '#eef1f4' }, border:{ display:false }, ticks:{ color:SLATE_D, font:{ size:11 } },
+             y:{ grid:{ color:zero ? function(c){ return c.tick && c.tick.value === 0 ? '#8a98a6' : 'rgba(13,27,42,0.07)'; } : 'rgba(13,27,42,0.07)' }, border:{ display:false }, ticks:{ color:SLATE_D, font:{ size:11 } },
                  title:{ display:!!yTitle, text:yTitle, color:SLATE_D, font:{ size:11 } } } }
   };
 }
@@ -697,13 +758,13 @@ function renderCharts(){
   var tsf = {}, tct = {}, td = {};
   D.trial.forEach(function(r){ if (r.adg_14d_kg == null) return; (r.treatment === 'seafeed' ? tsf : tct)[r.record_date] = r.adg_14d_kg; });
   Object.keys(tsf).forEach(function(d){ if (tct[d] != null) td[d] = tsf[d] - tct[d]; });
-  diffSeries.push({ label:'Trial average', colour:SLATE, dash:[2,3], points:td });
+  diffSeries.push({ label:'Project average', colour:SLATE, dash:[2,3], points:td });
   build('diff', diffSeries, { y:'kg / head / day', empty:'A comparison appears once both mobs have 14 days of readings.', events:true, zero:true });
 
   var k = GWP / 1000;   // g CH4 -> kg CO2e
   var ch4 = perMob('ch4_abated_g_per_hd_day', 'seafeed', k), tp = {};
   D.trial.forEach(function(r){ if (r.treatment === 'seafeed' && r.ch4_abated_g_per_hd_day != null) tp[r.record_date] = r.ch4_abated_g_per_hd_day * k; });
-  ch4.push({ label:'Trial average', colour:SLATE, dash:[2,3], points:tp });
+  ch4.push({ label:'Project average', colour:SLATE, dash:[2,3], points:tp });
   build('ch4', ch4, { y:'kg CO2e / head / day', empty:'No CO2e figures yet.' });
   renderWeather();
   $('ev-note').hidden = !(D.events && D.events.length);
@@ -814,8 +875,9 @@ function renderAttention(){
     dot('home', items); dot('blocks', items.filter(function(i){ return i.tab === 'blocks'; })); dot('growth', items.filter(function(i){ return i.tab === 'growth'; }));
   })();
   var need = items.filter(function(i){ return i.sev !== 'green'; }).length;
+  $('attn').className = 'card attn ' + (need ? 'warn' : 'ok');
   $('attn').innerHTML = '<p class="attn-head">' + (need ? need + (need === 1 ? ' thing needs' : ' things need') + ' your attention' : 'Nothing needs your attention right now') + '</p>' +
-    items.filter(function(i){ return i.sev !== 'green'; }).map(function(i){ return '<div class="attn-item"><span class="dot ' + (i.sev === 'green' ? '' : i.sev) + '"></span><span>' + i.html + '</span></div>'; }).join('');
+    items.map(function(i){ return '<div class="attn-item"><span class="dot ' + (i.sev === 'green' ? '' : i.sev) + '"></span><span>' + i.html + '</span></div>'; }).join('');
 }
 function renderActions(){
   var parts = [];
@@ -887,7 +949,7 @@ function renderWeather(){
     options:{ responsive:true, maintainAspectRatio:false, interaction:{ mode:'index', intersect:false },
       plugins:{ legend:{ display:true, position:'bottom', labels:{ usePointStyle:true, boxWidth:8, font:{ size:11 } } } },
       scales:{ x:{ grid:{ display:false }, border:{ display:false }, ticks:{ maxTicksLimit:5, maxRotation:0, color:SLATE_D, font:{ size:11 } } },
-               y:{ position:'left', grid:{ color:'#eef1f4' }, border:{ display:false }, ticks:{ color:SLATE_D, font:{ size:11 } }, title:{ display:true, text:'mm', color:SLATE_D, font:{ size:11 } } },
+               y:{ position:'left', grid:{ color:'rgba(13,27,42,0.07)' }, border:{ display:false }, ticks:{ color:SLATE_D, font:{ size:11 } }, title:{ display:true, text:'mm', color:SLATE_D, font:{ size:11 } } },
                y1:{ position:'right', grid:{ display:false }, border:{ display:false }, ticks:{ color:SLATE_D, font:{ size:11 } }, title:{ display:true, text:'°C', color:SLATE_D, font:{ size:11 } } } } } });
 }
 
@@ -960,8 +1022,8 @@ $('retry').onclick = load;
   window.addEventListener('scroll', function(){ top.hidden = window.scrollY < 900; }, { passive:true });
   top.onclick = function(){ window.scrollTo({ top:0, behavior:'smooth' }); };
   $('share-btn').onclick = function(){
-    var g = growthFor(focusFarmName(), state.win), txt = FARM + ' in the Tasmanian Low Emissions Livestock trial: ';
-    if (g && g.eligible && g.diff_kg != null) txt += 'Treatment mob growing ' + sgn(g.diff_kg,2) + ' kg/day vs Control over ' + (state.win === 9999 ? 'the whole trial so far' : 'the last ' + WIN_LABEL[state.win]) + '. ';
+    var g = growthFor(focusFarmName(), state.win), txt = FARM + ' in the Tasmanian Low Emissions Livestock Project: ';
+    if (g && g.eligible && g.diff_kg != null) txt += 'Treatment mob growing ' + sgn(g.diff_kg,2) + ' kg/day vs Control over ' + (state.win === 9999 ? 'the whole Project so far' : 'the last ' + WIN_LABEL[state.win]) + '. ';
     var kgEl = $('k6').textContent; if (kgEl && kgEl !== '—') txt += 'Estimated ' + kgEl + ' abated so far.';
     var msg = $('share-msg');
     if (navigator.share) navigator.share({ title:FARM + ' LEL results', text:txt }).catch(function(){});
