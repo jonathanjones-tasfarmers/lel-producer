@@ -1,6 +1,6 @@
 # lel-producer
 
-Phone-friendly farm result pages for the Tasmanian Low Emissions Livestock (LEL) trial, served by GitHub Pages.
+Phone-friendly farm result pages for the Tasmanian Low Emissions Livestock (LEL) Project, served by GitHub Pages.
 One page per participating farm, installable on a phone's home screen and usable offline.
 
 - `participant-portal-<farm>.html`: the farm page. Reads the public `LEL_Participant_*_view` layers in ArcGIS Online.
