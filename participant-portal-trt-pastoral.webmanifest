@@ -1,7 +1,7 @@
 {
-  "name": "TRT Pastoral | Low Emissions Livestock Project",
-  "short_name": "TRT Pastoral",
-  "description": "TRT Pastoral's results from the Low Emissions Livestock Project.",
+  "name": "Woodford Farm | Low Emissions Livestock Project",
+  "short_name": "Woodford Farm",
+  "description": "Woodford Farm's results from the Low Emissions Livestock Project.",
   "start_url": "./participant-portal-trt-pastoral.html",
   "scope": "./",
   "display": "standalone",

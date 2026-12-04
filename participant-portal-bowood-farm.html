@@ -18,7 +18,9 @@
 
   DO NOT EDIT THE GENERATED participant-portal-<farm>.html FILES BY HAND.
   Edit this template, then run "python3 build_participant_pages.py" in this
-  folder to regenerate all three. (Bowood Farm is the only placeholder.)
+  folder to regenerate all three. Placeholders (each wrapped in double underscores): FARM_GROUP
+  (the farm_group value that filters the data), FARM_NAME (the name farmers see, set in
+  DISPLAY_NAMES in the build script) and FARM_SLUG (the file name).
 
   LOOK (v2, 4 Dec 2026): the same "glass" family as the Staff Portal and the LEL Project Results site.
   Soft mint/navy wash behind frosted-glass cards, one dark navy headline tile at the top of Home with the
@@ -440,7 +442,8 @@
 (function(){
 'use strict';
 
-var FARM = 'Bowood Farm';
+var FARM = 'Bowood Farm';          // data filter (farm_group) and saved-settings key: never change
+var FARM_NAME = 'Bowood Farm';      // the name shown to the farmer
 var BASE = 'https://services6.arcgis.com/RkRGg1mAki7yG3EG/arcgis/rest/services/';
 var TABLES = { mobs:'LEL_Participant_Mobs', latest:'LEL_Participant_Latest', daily:'LEL_Participant_Daily',
                compare:'LEL_Participant_Farm_Compare', trial:'LEL_Participant_Trial',
@@ -527,7 +530,7 @@ function init(){
   var keys = {}; D.mobs.forEach(function(m){ keys[m.mob_key] = 1; });
   D.daily = D.daily.filter(function(r){ return keys[r.mob_key]; });
   D.mobs.sort(function(a,b){ return a.farm_name < b.farm_name ? -1 : a.farm_name > b.farm_name ? 1 : (a.treatment < b.treatment ? 1 : -1); });
-  if (!D.mobs.length){ $('err-msg').textContent = 'No figures for ' + FARM + ' yet.'; $('retry').hidden = true; $('err').hidden = false; }
+  if (!D.mobs.length){ $('err-msg').textContent = 'No figures for ' + FARM_NAME + ' yet.'; $('retry').hidden = true; $('err').hidden = false; }
 
   Array.prototype.forEach.call(document.querySelectorAll('.range'), function(rg){
     rg.innerHTML = '';
@@ -883,8 +886,8 @@ function renderActions(){
   var parts = [];
   if (SURVEY_URL) parts.push('<a class="btn primary" href="' + SURVEY_URL + '" target="_blank" rel="noopener">Log a lick block visit</a>');
   var lines = D.stock.slice().sort(function(a,b){ return a.treatment < b.treatment ? 1 : -1; }).map(function(r){ return r.treatment_label + ': ' + (r.blocks_on_hand == null ? 'unknown' : r.blocks_on_hand) + ' in stock'; });
-  var body = 'Hello,\n\nPlease can we get more lick blocks for ' + FARM + '.\n\nCurrent stock (from the app):\n' + lines.join('\n') + '\n\nNumber of blocks needed: \nPreferred delivery date: \n\nThanks';
-  parts.push('<a class="btn" href="mailto:' + CONTACT_EMAIL + '?subject=' + encodeURIComponent('Lick block request: ' + FARM) + '&body=' + encodeURIComponent(body) + '">Request more blocks</a>');
+  var body = 'Hello,\n\nPlease can we get more lick blocks for ' + FARM_NAME + '.\n\nCurrent stock (from the app):\n' + lines.join('\n') + '\n\nNumber of blocks needed: \nPreferred delivery date: \n\nThanks';
+  parts.push('<a class="btn" href="mailto:' + CONTACT_EMAIL + '?subject=' + encodeURIComponent('Lick block request: ' + FARM_NAME) + '&body=' + encodeURIComponent(body) + '">Request more blocks</a>');
   Array.prototype.forEach.call(document.querySelectorAll('.actions-fill'), function(e){ e.innerHTML = parts.join(''); });
 }
 
@@ -912,11 +915,11 @@ function downloadCsv(){
   var lines = [head.join(',')];
   D.daily.slice().sort(function(a,b){ return a.mob_key < b.mob_key ? -1 : a.mob_key > b.mob_key ? 1 : a.record_date - b.record_date; }).forEach(function(r){
     var m = meta[r.mob_key] || {}, co2 = r.ch4_abated_g_per_hd_day == null ? '' : (r.ch4_abated_g_per_hd_day * GWP / 1000).toFixed(3);
-    lines.push([FARM, (m.mob_label || r.mob_key), new Date(r.record_date).toISOString().slice(0,10), r.weight_kg_14d == null ? '' : r.weight_kg_14d, r.adg_14d_kg == null ? '' : r.adg_14d_kg,
+    lines.push([FARM_NAME, (m.mob_label || r.mob_key), new Date(r.record_date).toISOString().slice(0,10), r.weight_kg_14d == null ? '' : r.weight_kg_14d, r.adg_14d_kg == null ? '' : r.adg_14d_kg,
       r.consumption_g_per_hd_day == null ? '' : r.consumption_g_per_hd_day, r.blocks_per_day == null ? '' : r.blocks_per_day, co2].map(function(v){ v = String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(','));
   });
   var blob = new Blob([lines.join('\n')], { type:'text/csv' }), a = document.createElement('a');
-  a.href = URL.createObjectURL(blob); a.download = FARM.replace(/\s+/g, '-').toLowerCase() + '-lel-data-' + new Date().toISOString().slice(0,10) + '.csv';
+  a.href = URL.createObjectURL(blob); a.download = FARM_NAME.replace(/\s+/g, '-').toLowerCase() + '-lel-data-' + new Date().toISOString().slice(0,10) + '.csv';
   document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
 }
 window.addEventListener('beforeprint', function(){ Array.prototype.forEach.call(document.querySelectorAll('.tab'), function(t){ t.hidden = false; }); Array.prototype.forEach.call(document.querySelectorAll('details'), function(d){ d.dataset.was = d.open ? '1' : ''; d.open = true; }); });
@@ -1022,11 +1025,11 @@ $('retry').onclick = load;
   window.addEventListener('scroll', function(){ top.hidden = window.scrollY < 900; }, { passive:true });
   top.onclick = function(){ window.scrollTo({ top:0, behavior:'smooth' }); };
   $('share-btn').onclick = function(){
-    var g = growthFor(focusFarmName(), state.win), txt = FARM + ' in the Tasmanian Low Emissions Livestock Project: ';
+    var g = growthFor(focusFarmName(), state.win), txt = FARM_NAME + ' in the Tasmanian Low Emissions Livestock Project: ';
     if (g && g.eligible && g.diff_kg != null) txt += 'Treatment mob growing ' + sgn(g.diff_kg,2) + ' kg/day vs Control over ' + (state.win === 9999 ? 'the whole Project so far' : 'the last ' + WIN_LABEL[state.win]) + '. ';
     var kgEl = $('k6').textContent; if (kgEl && kgEl !== '—') txt += 'Estimated ' + kgEl + ' abated so far.';
     var msg = $('share-msg');
-    if (navigator.share) navigator.share({ title:FARM + ' LEL results', text:txt }).catch(function(){});
+    if (navigator.share) navigator.share({ title:FARM_NAME + ' LEL results', text:txt }).catch(function(){});
     else if (navigator.clipboard) navigator.clipboard.writeText(txt).then(function(){ msg.textContent = 'Summary copied. You can paste it into a message.'; msg.hidden = false; });
     else { msg.textContent = txt; msg.hidden = false; }
   };
